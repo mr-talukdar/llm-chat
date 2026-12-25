@@ -10,7 +10,8 @@ from llm_chat_application.app.schemas.llm import (
 
 
 async def llm_client(
-    request: ChatCompletionRequest, http_Client: httpx.AsyncClient
+    request: ChatCompletionRequest,
+    http_Client: httpx.AsyncClient,
 ) -> ChatCompletionResponse:
     try:
         llm_response = await http_Client.post(
