@@ -10,7 +10,7 @@ from llm_chat_application.app.exceptions.conversation_exceptions import (
 
 
 async def create_conversation(title: str):
-    pass
+    print("hehe")
 
 
 async def get_response(db: AsyncSession, id: int, http_client: httpx.AsyncClient):
