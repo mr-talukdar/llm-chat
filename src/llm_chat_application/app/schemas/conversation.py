@@ -1,16 +1,20 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, ConfigDict
 
-from llm_chat_application.app.schemas.llm import LlmMessage
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CreateConversationRequestModel(BaseModel):
     title: str | None = None
+    model_config = ConfigDict(from_attributes=True)
+
+
+class GetConversationRequestModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SendMessageRequestModel(BaseModel):
-    content: str
+    content: str = Field(min_length=1)
 
 
 class ConversationResponseModel(BaseModel):
@@ -29,7 +33,8 @@ class MessageResponseModel(BaseModel):
     content: str
     created_at: datetime
 
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
 
-class ListMessagesModel(BaseModel):
-    conversation_id: int
-    messages: list[LlmMessage]
+
+class ListMessagesResponseModel(BaseModel):
+    messages: list[MessageResponseModel]
