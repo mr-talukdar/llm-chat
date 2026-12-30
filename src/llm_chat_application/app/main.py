@@ -3,9 +3,9 @@ from pathlib import Path
 from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 
+from llm_chat_application.app.api.routes.conversations import conversation_router
 from llm_chat_application.app.core.lifescycle import lifecycle
 from llm_chat_application.app.dependencies.http import get_http_client
-from llm_chat_application.app.api.routes.conversations import conversation_router
 
 app = FastAPI(lifespan=lifecycle)
 
