@@ -1,4 +1,4 @@
-# LLM Chat Application
+# LLM Streaming Chat Application
 
 An async FastAPI chat backend powered by an OpenAI-compatible Chat Completions API, PostgreSQL (via Neon / SQLAlchemy async + Alembic), and a lightweight single-page web UI (**Conversation Lab**).
 
@@ -16,6 +16,7 @@ An async FastAPI chat backend powered by an OpenAI-compatible Chat Completions A
 ## Current Progress
 
 ### Completed
+
 - [x] **Configuration & App Lifecycle** — Environment-based settings (`core/config.py`) and FastAPI `lifespan` manager (`core/lifescycle.py`) creating a pooled `httpx.AsyncClient` on startup and disposing the async DB engine on shutdown.
 - [x] **HTTP & LLM Client Layer** — Pooled async HTTP client factory and OpenAI-compatible `llm_client` with Pydantic request/response validation, `finish_reason` checks (`stop`, `length`, `content_filter`), and typed `LLMException` subclasses.
 - [x] **Database & Migrations** — Async SQLAlchemy engine/session factory, `Conversation` and `Message` ORM models with `CASCADE` delete, and initial Alembic migration (`e5548c7b6367_create_conversations_and_messages.py`).
@@ -24,6 +25,7 @@ An async FastAPI chat backend powered by an OpenAI-compatible Chat Completions A
 - [x] **Unit Tests** — Test suites covering the DB configuration/session lifecycle, HTTP client factory, LLM client behavior, conversation service, and root frontend serving.
 
 ### Planned / Not Yet Implemented
+
 - [ ] List/rename/delete conversation endpoints (`GET /conversations`, `PATCH`, `DELETE`).
 - [ ] Streaming LLM responses (SSE).
 - [ ] Auth / multi-user isolation and conversation ownership.
@@ -137,13 +139,13 @@ erDiagram
 
 ## API Reference
 
-| Method | Path | Request Body | Response | Notes |
-| --- | --- | --- | --- | --- |
-| `GET` | `/` | — | `text/html` | Serves Conversation Lab (`app/static/index.html`); excluded from OpenAPI schema. |
-| `GET` | `/health` | — | Health message | Verifies `app.state.http_client` dependency. Currently uses `status_code=201`. |
-| `POST` | `/conversations` | `{"title": string \| null}` | `ConversationResponseModel` | Defaults `title` to `"NewConversation"` when omitted/`null`. |
-| `GET` | `/conversations/{conversation_id}/messages` | — | `ListMessagesResponseModel` | Messages ordered by `id ASC`. Returns `404` if conversation does not exist. |
-| `POST` | `/conversations/{conversation_id}/messages` | `{"content": string}` (`min_length=1`) | `MessageResponseModel` | Sends full history + new message to LLM, persists both turns and token usage. Returns `404` (missing conversation) or `502` (`LLMHttpError`). |
+| Method | Path                                        | Request Body                           | Response                    | Notes                                                                                                                                         |
+| ------ | ------------------------------------------- | -------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/`                                         | —                                      | `text/html`                 | Serves Conversation Lab (`app/static/index.html`); excluded from OpenAPI schema.                                                              |
+| `GET`  | `/health`                                   | —                                      | Health message              | Verifies `app.state.http_client` dependency. Currently uses `status_code=201`.                                                                |
+| `POST` | `/conversations`                            | `{"title": string \| null}`            | `ConversationResponseModel` | Defaults `title` to `"NewConversation"` when omitted/`null`.                                                                                  |
+| `GET`  | `/conversations/{conversation_id}/messages` | —                                      | `ListMessagesResponseModel` | Messages ordered by `id ASC`. Returns `404` if conversation does not exist.                                                                   |
+| `POST` | `/conversations/{conversation_id}/messages` | `{"content": string}` (`min_length=1`) | `MessageResponseModel`      | Sends full history + new message to LLM, persists both turns and token usage. Returns `404` (missing conversation) or `502` (`LLMHttpError`). |
 
 ---
 
@@ -196,15 +198,15 @@ erDiagram
 
 Settings are loaded from a `.env` file via `pydantic-settings` (`extra="ignore"`). All fields below are required:
 
-| Variable | Type | Purpose |
-| --- | --- | --- |
-| `MODEL` | `str` | LLM model identifier sent in completion requests |
-| `API_KEY` | `SecretStr` | Bearer token for the LLM provider |
-| `BASE_URL` | `str` | Base URL of the OpenAI-compatible API |
-| `MAX_TOKENS` | `int` | Maximum completion tokens per request |
-| `TIMEOUT` | `int` | Timeout setting loaded in config |
-| `DATABASE_URL` | `str` | Pooled async PostgreSQL URL (`postgresql+asyncpg://...`) |
-| `DATABASE_URL_UNPOOLED` | `str` | Direct/unpooled PostgreSQL URL (e.g., for migrations) |
+| Variable                | Type        | Purpose                                                  |
+| ----------------------- | ----------- | -------------------------------------------------------- |
+| `MODEL`                 | `str`       | LLM model identifier sent in completion requests         |
+| `API_KEY`               | `SecretStr` | Bearer token for the LLM provider                        |
+| `BASE_URL`              | `str`       | Base URL of the OpenAI-compatible API                    |
+| `MAX_TOKENS`            | `int`       | Maximum completion tokens per request                    |
+| `TIMEOUT`               | `int`       | Timeout setting loaded in config                         |
+| `DATABASE_URL`          | `str`       | Pooled async PostgreSQL URL (`postgresql+asyncpg://...`) |
+| `DATABASE_URL_UNPOOLED` | `str`       | Direct/unpooled PostgreSQL URL (e.g., for migrations)    |
 
 ---
 
