@@ -9,6 +9,7 @@ from llm_chat_application.app.core.config import settings
 from llm_chat_application.app.exceptions.conversation_exceptions import (
     ConversationNotFoundError,
 )
+from llm_chat_application.app.helpers.context import context_builder
 from llm_chat_application.app.models.conversations import Conversation
 from llm_chat_application.app.models.messages import Message
 from llm_chat_application.app.schemas.conversation import (
@@ -18,6 +19,7 @@ from llm_chat_application.app.schemas.conversation import (
 )
 from llm_chat_application.app.schemas.llm import (
     ChatCompletionRequest,
+    ChatOptions,
     LlmMessage,
 )
 
@@ -68,15 +70,16 @@ async def send_message(
     )
     db_messages = await db.scalars(messages_stmt)
     llm_messages = [
-        LlmMessage.model_validate(
-            {"role": message.role, "content": message.content}
-        )
+        LlmMessage.model_validate({"role": message.role, "content": message.content})
         for message in db_messages.all()
     ]
-    llm_messages.append(LlmMessage(role="user", content=content))
+
+    llm_context = context_builder(llm_messages, content)
+
     llm_request = ChatCompletionRequest(
         model=settings.model,
-        messages=llm_messages,
+        messages=llm_context,
+        options=ChatOptions(num_ctx=8192),
         temperature=0.9,
         max_tokens=settings.max_tokens,
     )

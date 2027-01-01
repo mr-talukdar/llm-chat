@@ -8,10 +8,15 @@ class LlmMessage(BaseModel):
     content: str = Field(min_length=1)
 
 
+class ChatOptions(BaseModel):
+    num_ctx: int
+
+
 class ChatCompletionRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     model: str
     messages: list[LlmMessage]
+    options: ChatOptions
     temperature: float
     max_tokens: int
 
